@@ -1,0 +1,2 @@
+[console_scripts]
+ai-liveness-server = main:start

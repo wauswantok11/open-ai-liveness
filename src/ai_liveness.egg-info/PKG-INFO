@@ -1,0 +1,18 @@
+Metadata-Version: 2.4
+Name: ai_liveness
+Version: 0.1.0
+Summary: AI Liveness Detection Service
+Author-email: Developer <dev@example.com>
+Requires-Python: >=3.8
+Requires-Dist: fastapi>=0.68.0
+Requires-Dist: uvicorn>=0.15.0
+Requires-Dist: websockets>=10.0
+Requires-Dist: torch>=1.9.0
+Requires-Dist: torchvision>=0.10.0
+Requires-Dist: opencv-python>=4.5.0
+Requires-Dist: dlib>=19.0.0
+Requires-Dist: numpy>=1.21.0
+Requires-Dist: Pillow>=8.0.0
+Requires-Dist: mediapipe>=0.8.0
+Requires-Dist: scipy>=1.7.0
+Requires-Dist: torchfile>=0.1.0

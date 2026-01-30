@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Main application service for UAT
+  ai-liveness-uat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - ENVIRONMENT=uat
+    image: ai-liveness:uat
+    container_name: ai-liveness-app-uat
+    ports:
+      - "8088:8088"
+    volumes:
+      - ./models:/app/models:ro
+
+    env_file:
+      - .env.uat
+    environment:
+      - PYTHONPATH=/app/src
+      - PYTHONUNBUFFERED=1
+      - ENVIRONMENT=uat
+      - LOG_LEVEL=INFO
+      - BASE_URL=${BASE_URL:-uat-ekyc-platform}
+      - SERVER_PORT=${SERVER_PORT:-8088}
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "python3", "-c", "import requests; import os; port=os.getenv('SERVER_PORT', '8088'); requests.get(f'http://localhost:{port}/health', timeout=5)" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - ai-liveness-network-uat
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+
+  # Nginx reverse proxy for UAT
+  nginx-uat:
+    image: nginx:alpine
+    container_name: ai-liveness-nginx-uat
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ai-liveness-uat
+    restart: unless-stopped
+    networks:
+      - ai-liveness-network-uat
+
+networks:
+  ai-liveness-network-uat:
+    driver: bridge
